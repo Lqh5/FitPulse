@@ -32,12 +32,17 @@ jobs:
       - name: Lint with ruff
         run: |
           pip install ruff
-          ruff check app/ scripts/
+          ruff check app/ ../scripts/
 
       - name: Type check with mypy
         run: |
           pip install mypy
           mypy app/ --ignore-missing-imports || true
+
+      - name: Contract & orchestration tests
+        run: |
+          pip install pytest pytest-asyncio
+          python -m pytest -q
 
   # ============================================================
   # Frontend checks

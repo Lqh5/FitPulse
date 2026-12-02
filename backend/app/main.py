@@ -2,11 +2,12 @@
 FitPulse Backend — FastAPI Application Entry Point
 """
 from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import settings
-from app.routes import chat, plan, correction, user, admin
+from app.routes import admin, chat, correction, plan, user
 
 
 @asynccontextmanager

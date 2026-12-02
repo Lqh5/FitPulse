@@ -2,7 +2,6 @@
 RAG Service — Chroma vector search + knowledge retrieval
 Issue #6 (马锦城)
 """
-from typing import List, Dict, Optional
 
 
 class RAGService:
@@ -25,10 +24,10 @@ class RAGService:
     def search(
         self,
         query: str,
-        module: Optional[str] = None,
+        module: str | None = None,
         top_k: int = 5,
         threshold: float = 0.6,
-    ) -> List[Dict]:
+    ) -> list[dict]:
         """
         Search knowledge base.
 
@@ -50,7 +49,6 @@ class RAGService:
         Called by scripts/init_knowledge_base.py
         """
         # TODO: Implement
-        pass
 
 
 # Singleton

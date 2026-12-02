@@ -4,9 +4,21 @@ Implements the 13-table schema defined in schema.sql
 """
 import uuid
 from datetime import datetime
+
 from sqlalchemy import (
-    Column, String, Integer, Text, Boolean, Date, DateTime,
-    Enum, JSON, ForeignKey, UniqueConstraint, Index, create_engine
+    JSON,
+    Boolean,
+    Column,
+    Date,
+    DateTime,
+    Enum,
+    ForeignKey,
+    Index,
+    Integer,
+    String,
+    Text,
+    UniqueConstraint,
+    create_engine,
 )
 from sqlalchemy.dialects.mysql import CHAR, TINYINT
 from sqlalchemy.orm import declarative_base, relationship, sessionmaker
@@ -159,7 +171,9 @@ class PostureCorrection(Base):
     created_at = Column(DateTime, default=datetime.utcnow)
 
     user = relationship("User", back_populates="posture_corrections")
-    issues = relationship("CorrectionIssue", back_populates="correction", cascade="all, delete-orphan")
+    issues = relationship(
+        "CorrectionIssue", back_populates="posture_correction", cascade="all, delete-orphan"
+    )
 
 
 # ============================================================
@@ -175,7 +189,7 @@ class CorrectionIssue(Base):
     problem = Column(Text, nullable=False)
     correction = Column(Text, nullable=False)
 
-    correction = relationship("PostureCorrection", back_populates="issues")
+    posture_correction = relationship("PostureCorrection", back_populates="issues")
 
 
 # ============================================================

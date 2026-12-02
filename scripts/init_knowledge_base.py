@@ -11,8 +11,8 @@ Usage:
     # or inside Docker:
     docker compose exec backend python scripts/init_knowledge_base.py
 """
-import os
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -53,7 +53,6 @@ def load_knowledge_entries(base_path: str) -> list:
         if md_file.name == "SOURCES.md":
             continue
         # TODO: Parse markdown into structured chunks
-        pass
 
     print(f"Loaded {len(entries)} knowledge entries")
     return entries
