@@ -87,7 +87,7 @@ docker compose up -d
 docker compose exec backend python scripts/init_knowledge_base.py
 
 # 5. 访问
-# 前端: http://localhost
+# 前端: http://localhost:3000
 # API 文档: http://localhost:8000/docs
 ```
 
@@ -125,22 +125,28 @@ docker compose exec backend python scripts/init_knowledge_base.py
 
 ```
 FitPulse/
-├── docker-compose.yml
-├── .env.example
+├── docker-compose.yml           # 一键编排（nginx/frontend/backend/mysql/chroma/minio）
+├── .env.example                 # 环境变量模板
 ├── README.md
-├── docs/
-│   ├── FitPulse_系统设计说明书.md
-│   ├── FitPulse_数据库设计说明书.md
-│   └── FitPulse_需求分析文档.md
-├── frontend/          # React 前端
-├── backend/           # FastAPI 后端 + Agent 编排
-│   ├── orchestrator/  # Agent 编排引擎
-│   ├── rag/           # 知识检索模块
-│   ├── tools/         # 工具集
-│   ├── models/        # ORM 模型
-│   └── services/      # 业务服务
-├── admin/             # 后台管理
-└── scripts/           # 初始化脚本
+├── .github/workflows/ci.yml     # CI/CD 流水线
+├── docs/                        # 需求/设计/数据库/原型/集成报告等文档
+├── frontend/                    # React 18 + TS + TailwindCSS（7 个页面）
+│   ├── Dockerfile               # 多阶段生产构建（builder → nginx）
+│   ├── Dockerfile.dev
+│   └── src/{pages,components,services}
+├── backend/                     # FastAPI 后端 + Agent 编排
+│   ├── Dockerfile
+│   ├── requirements.txt
+│   └── app/
+│       ├── main.py              # 应用入口 + 路由注册
+│       ├── config.py            # pydantic-settings 配置
+│       ├── routes/              # chat / plan / correction / user / admin
+│       ├── services/            # agent 编排 + rag 检索
+│       ├── tools/               # 意图路由 + LangChain 工具集
+│       └── models/              # 13 张表 ORM 模型 + schema.sql
+├── FitPulse-KnowledgeBase/      # 知识库 Markdown 条目（动作/肌肉/错误姿势）
+├── nginx/                       # 反向代理 + SPA 静态资源配置
+└── scripts/                     # 初始化脚本（知识库索引）
 ```
 
 ---
@@ -153,6 +159,7 @@ FitPulse/
 - [验收标准与用户故事矩阵](docs/FitPulse_验收标准与用户故事矩阵.md)
 - [系统设计说明书](docs/FitPulse_系统设计说明书.md)
 - [数据库设计说明书](docs/FitPulse_数据库设计说明书.md)
+- [最终集成报告](docs/FitPulse_最终集成报告.md)
 
 ---
 

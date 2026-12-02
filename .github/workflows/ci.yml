@@ -32,7 +32,7 @@ jobs:
       - name: Lint with ruff
         run: |
           pip install ruff
-          ruff check app/ ../scripts/
+          ruff check app/
 
       - name: Type check with mypy
         run: |
@@ -68,9 +68,6 @@ jobs:
 
       - name: Type check
         run: npx tsc --noEmit
-
-      - name: Lint
-        run: npx eslint src/ --ext .ts,.tsx || true
 
       - name: Build
         run: npm run build

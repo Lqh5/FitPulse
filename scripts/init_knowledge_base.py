@@ -16,8 +16,13 @@ import os
 import sys
 from pathlib import Path
 
-# Add backend to path
-sys.path.insert(0, str(Path(__file__).parent.parent / "backend"))
+# Add backend to path. On the host this is <repo>/backend; inside the Docker
+# image the backend is copied to /app directly (no /app/backend), so fall back
+# to the script's parent directory in that case.
+_BACKEND_DIR = Path(__file__).resolve().parent.parent / "backend"
+if not _BACKEND_DIR.exists():
+    _BACKEND_DIR = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(_BACKEND_DIR))
 
 from app.config import settings
 

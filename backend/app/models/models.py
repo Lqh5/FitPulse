@@ -218,7 +218,9 @@ class Message(Base):
     session_id = Column(CHAR(36), ForeignKey("agent_sessions.id", ondelete="CASCADE"), nullable=False)
     role = Column(Enum("user", "assistant", "system", "tool"), nullable=False)
     content = Column(Text, nullable=False)
-    metadata = Column(JSON)
+    # 'metadata' is reserved by SQLAlchemy's Declarative API, so the Python
+    # attribute is named 'meta' while the DB column stays 'metadata'.
+    meta = Column("metadata", JSON)
     created_at = Column(DateTime, default=datetime.utcnow)
 
     session = relationship("AgentSession", back_populates="messages")
