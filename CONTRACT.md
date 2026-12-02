@@ -340,6 +340,18 @@ MYSQL_PASSWORD=fitpulse2024
 # Chroma
 CHROMA_HOST=chroma
 CHROMA_PORT=8000
+# 可选：本地文件型 Chroma（非空则不连接 CHROMA_HOST）
+CHROMA_PERSIST_DIR=
+# 知识向量 collection（Issue #6 RAG）
+RAG_COLLECTION=knowledge_vectors
+
+# Embedding（Issue #6 RAG）—— OpenAI 兼容 /embeddings 接口
+# 注意：Anthropic 没有 Embedding 接口，设计文档中的 "Claude Embedding" 以此配置替代
+EMBEDDING_PROVIDER=openai
+EMBEDDING_API_BASE=https://api.openai.com/v1
+EMBEDDING_MODEL=text-embedding-3-small
+EMBEDDING_API_KEY=
+# 宿主机直连本地 Docker 的 Chroma 时：CHROMA_HOST=localhost CHROMA_PORT=8001
 
 # MinIO
 MINIO_ROOT_USER=fitpulse
