@@ -1,12 +1,12 @@
 # FitPulse 错误姿势知识库（后台 · 错误姿势与纠正）
 
-> 版本：`1.0.0` · 更新日期：`2026-11-15` · 语言：简体中文  
+> 版本：`1.1.0` · 更新日期：`2026-12-02` · 语言：简体中文  
 > 维护人：陈辉腾（领域知识研究员 B）  
 > 用途：为 FitPulse 的「动作纠错」提供结构化、可检索的**错误姿势表现、成因、风险与纠正**知识，与标准动作库（`exercises/`）和肌肉发力库（`muscle-activation/`）配合使用。
 
 ## 1. 本批次交付内容
 
-本批次覆盖居家训练最常出现的 **6 类错误姿势**，每个条目包含：
+本批次覆盖居家训练最常出现的 **15 类错误姿势**，每个条目包含：
 
 - 1 份 RAG 友好的 Markdown 条目（YAML frontmatter + 固定章节）；
 - 1 张原创双栏对比示意图（SVG，常见错误 vs 纠正后）；
@@ -21,6 +21,15 @@
 | EP-004 | 耸肩与颈部代偿 | 肩颈 | 中 | [打开](entries/EP-004-shoulder-shrugging-neck.md) | [查看](assets/EP-004-shoulder-shrugging-neck.svg) |
 | EP-005 | 骨盆前倾 | 骨盆 | 中 | [打开](entries/EP-005-anterior-pelvic-tilt.md) | [查看](assets/EP-005-anterior-pelvic-tilt.svg) |
 | EP-006 | 借力与惯性摆动 | 全身 | 中 | [打开](entries/EP-006-momentum-swinging.md) | [查看](assets/EP-006-momentum-swinging.svg) |
+| EP-007 | 脚跟离地与重心前移 | 足踝 | 中 | [打开](entries/EP-007-heel-lift-forward-shift.md) | [查看](assets/EP-007-heel-lift-forward-shift.svg) |
+| EP-008 | 肘部外展过度 | 肩肘 | 中 | [打开](entries/EP-008-elbow-flare.md) | [查看](assets/EP-008-elbow-flare.svg) |
+| EP-009 | 手腕塌陷与腕过伸 | 手腕 | 中 | [打开](entries/EP-009-wrist-collapse.md) | [查看](assets/EP-009-wrist-collapse.svg) |
+| EP-010 | 头颈前伸与低头 | 头颈 | 中 | [打开](entries/EP-010-head-forward.md) | [查看](assets/EP-010-head-forward.svg) |
+| EP-011 | 憋气与头晕 | 全身 | 中 | [打开](entries/EP-011-breath-holding.md) | [查看](assets/EP-011-breath-holding.svg) |
+| EP-012 | 单腿支撑骨盆下沉 | 骨盆 | 中 | [打开](entries/EP-012-pelvic-drop.md) | [查看](assets/EP-012-pelvic-drop.svg) |
+| EP-013 | 关节锁死与过伸 | 膝肘 | 中 | [打开](entries/EP-013-joint-lockout.md) | [查看](assets/EP-013-joint-lockout.svg) |
+| EP-014 | 圆肩与含胸 | 肩颈 | 低 | [打开](entries/EP-014-rounded-shoulders.md) | [查看](assets/EP-014-rounded-shoulders.svg) |
+| EP-015 | 动作幅度失控与超范围代偿 | 全身 | 中 | [打开](entries/EP-015-range-control-loss.md) | [查看](assets/EP-015-range-control-loss.svg) |
 
 ## 2. 目录结构
 
@@ -28,11 +37,11 @@
 error-posture/
 ├── README.md                 # 本文件：规范、入库方式、验收标准
 ├── SOURCES.md                # 集中式知识来源与引用说明
-├── manifest.json             # 6 个条目的机器可读索引
-├── entries/                  # 6 份错误姿势 Markdown
+├── manifest.json             # 15 个条目的机器可读索引
+├── entries/                  # 15 份错误姿势 Markdown
 │   ├── EP-001-lumbar-hyperextension.md
 │   └── ...
-└── assets/                   # 6 张原创双栏对比 SVG
+└── assets/                   # 15 张原创双栏对比 SVG
     ├── EP-001-lumbar-hyperextension.svg
     └── ...
 ```
@@ -142,7 +151,7 @@ backend/rag/knowledge_base/error-posture/   # 本目录整体复制到这里
 
 ## 6. 入库前验收清单
 
-- [ ] 6 个 `id` 唯一，且与 `manifest.json` 一致；
+- [ ] 15 个 `id` 唯一，且与 `manifest.json` 一致；
 - [ ] frontmatter 可被 YAML 解析器读取；
 - [ ] 每个条目都包含固定 H2 章节；
 - [ ] Markdown 内图片相对路径存在；
@@ -166,7 +175,7 @@ backend/rag/knowledge_base/error-posture/   # 本目录整体复制到这里
 ## 8. 版权与引用
 
 - 文字条目由 FitPulse 团队依据公开教材、专业机构动作库与教学共识整理，**不是原文复制**；引用来源见 [`SOURCES.md`](SOURCES.md)。
-- 6 张 SVG 示意图为本项目原创绘制，仅用于课程项目展示与教学示意。
+- 15 张 SVG 示意图为本项目原创绘制，仅用于课程项目展示与教学示意。
 - 建议在应用内展示：“内容用于健身教学参考，不能替代医生或线下教练的个体化评估。”
 
 ---

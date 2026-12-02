@@ -1,12 +1,12 @@
 # FitPulse 肌肉发力知识库（后台 · 肌肉发力与发力感）
 
-> 版本：`1.0.0` · 更新日期：`2026-11-15` · 语言：简体中文  
+> 版本：`1.1.0` · 更新日期：`2026-12-02` · 语言：简体中文  
 > 维护人：陈辉腾（领域知识研究员 B）  
 > 用途：为 FitPulse 的「动作查询」「动作纠错」提供结构化、可检索的**肌肉发力与发力感**知识，与标准动作库（`exercises/`）配合使用。
 
 ## 1. 本批次交付内容
 
-本批次覆盖居家训练最常需要“找发力感”的 **6 个核心肌群/区域**，每个条目包含：
+本批次覆盖居家训练最常需要“找发力感”的 **15 个核心肌群/区域**，每个条目包含：
 
 - 1 份 RAG 友好的 Markdown 条目（YAML frontmatter + 固定章节）；
 - 1 张原创示意图（SVG，标注发力位置 + 三条激活提示）；
@@ -21,6 +21,15 @@
 | MA-004 | 胸大肌发力 | 胸大肌 | 进阶 | [打开](entries/MA-004-chest-activation.md) | [查看](assets/MA-004-chest-activation.svg) |
 | MA-005 | 股四头肌发力 | 股四头肌 | 入门 | [打开](entries/MA-005-quad-activation.md) | [查看](assets/MA-005-quad-activation.svg) |
 | MA-006 | 肩胛骨稳定与三角肌发力 | 三角肌 | 进阶 | [打开](entries/MA-006-scapular-shoulder-control.md) | [查看](assets/MA-006-scapular-shoulder-control.svg) |
+| MA-007 | 腘绳肌激活与发力 | 腘绳肌 | 入门 | [打开](entries/MA-007-hamstring-activation.md) | [查看](assets/MA-007-hamstring-activation.svg) |
+| MA-008 | 臀中肌激活与骨盆稳定 | 臀中肌 | 入门 | [打开](entries/MA-008-glute-medius-stability.md) | [查看](assets/MA-008-glute-medius-stability.svg) |
+| MA-009 | 小腿肌群发力与踝稳定 | 小腿肌群 | 入门 | [打开](entries/MA-009-calf-activation.md) | [查看](assets/MA-009-calf-activation.svg) |
+| MA-010 | 肱三头肌发力 | 肱三头肌 | 进阶 | [打开](entries/MA-010-triceps-activation.md) | [查看](assets/MA-010-triceps-activation.svg) |
+| MA-011 | 肱二头肌与肘屈发力 | 肱二头肌 | 入门 | [打开](entries/MA-011-biceps-elbow-flexion.md) | [查看](assets/MA-011-biceps-elbow-flexion.svg) |
+| MA-012 | 中下斜方肌与菱形肌发力 | 中下斜方肌 | 进阶 | [打开](entries/MA-012-scapular-retraction.md) | [查看](assets/MA-012-scapular-retraction.svg) |
+| MA-013 | 腹斜肌与旋转控制 | 腹斜肌 | 入门 | [打开](entries/MA-013-oblique-rotation-control.md) | [查看](assets/MA-013-oblique-rotation-control.svg) |
+| MA-014 | 竖脊肌与髋伸肌链 | 竖脊肌 | 进阶 | [打开](entries/MA-014-erector-spinae-hip-extension.md) | [查看](assets/MA-014-erector-spinae-hip-extension.svg) |
+| MA-015 | 前锯肌与肩胛上回旋 | 前锯肌 | 进阶 | [打开](entries/MA-015-serratus-anterior.md) | [查看](assets/MA-015-serratus-anterior.svg) |
 
 ## 2. 目录结构
 
@@ -28,11 +37,11 @@
 muscle-activation/
 ├── README.md                 # 本文件：规范、入库方式、验收标准
 ├── SOURCES.md                # 集中式知识来源与引用说明
-├── manifest.json             # 6 个条目的机器可读索引
-├── entries/                  # 6 份发力感 Markdown
+├── manifest.json             # 15 个条目的机器可读索引
+├── entries/                  # 15 份发力感 Markdown
 │   ├── MA-001-glute-activation.md
 │   └── ...
-└── assets/                   # 6 张原创 SVG 示意图
+└── assets/                   # 15 张原创 SVG 示意图
     ├── MA-001-glute-activation.svg
     └── ...
 ```
@@ -146,7 +155,7 @@ backend/rag/knowledge_base/muscle-activation/   # 本目录整体复制到这里
 
 ## 6. 入库前验收清单
 
-- [ ] 6 个 `id` 唯一，且与 `manifest.json` 一致；
+- [ ] 15 个 `id` 唯一，且与 `manifest.json` 一致；
 - [ ] frontmatter 可被 YAML 解析器读取；
 - [ ] 每个条目都包含固定 H2 章节；
 - [ ] Markdown 内图片相对路径存在；
@@ -170,7 +179,7 @@ backend/rag/knowledge_base/muscle-activation/   # 本目录整体复制到这里
 ## 8. 版权与引用
 
 - 文字条目由 FitPulse 团队依据公开教材、专业机构动作库与教学共识整理，**不是原文复制**；引用来源见 [`SOURCES.md`](SOURCES.md)。
-- 6 张 SVG 示意图为本项目原创绘制，仅用于课程项目展示与教学示意。
+- 15 张 SVG 示意图为本项目原创绘制，仅用于课程项目展示与教学示意。
 - 建议在应用内展示：“内容用于健身教学参考，不能替代医生或线下教练的个体化评估。”
 
 ---
