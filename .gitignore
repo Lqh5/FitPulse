@@ -13,6 +13,11 @@ __pycache__/
 .venv/
 venv/
 
+# Backend runtime data
+backend/uploads/
+*.db
+*.sqlite3
+
 # Environment
 .env
 .env.local
