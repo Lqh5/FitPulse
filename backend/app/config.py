@@ -20,6 +20,18 @@ class Settings(BaseSettings):
     # Chroma
     CHROMA_HOST: str = "localhost"
     CHROMA_PORT: int = 8000
+    CHROMA_SSL: bool = False
+    CHROMA_AUTH_TOKEN: str = ""      # 可选：Chroma 开启 token 鉴权时填写
+    CHROMA_PERSIST_DIR: str = ""     # 非空则使用本地文件型 Chroma（无需起服务），否则连接 CHROMA_HOST:PORT
+    RAG_COLLECTION: str = "knowledge_vectors"
+    RAG_STORE: str = "chroma"       # chroma | memory（memory 仅用于单元测试 / CI）
+
+    # Embedding（Issue #13 RAG）—— OpenAI 兼容 /embeddings 接口
+    EMBEDDING_PROVIDER: str = "openai"   # openai | hash（hash 为离线兜底，仅冒烟/演示）
+    EMBEDDING_API_BASE: str = "https://api.openai.com/v1"
+    EMBEDDING_API_KEY: str = ""          # 为空时回退使用 ANTHROPIC_API_KEY（中转站同 Key 场景）
+    EMBEDDING_MODEL: str = "text-embedding-3-small"
+    EMBEDDING_BATCH_SIZE: int = 32
 
     # MinIO
     MINIO_ENDPOINT: str = "localhost:9000"
