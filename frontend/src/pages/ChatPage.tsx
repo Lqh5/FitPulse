@@ -1,61 +1,149 @@
 /**
- * AI Coach Chat Page — 用户端页面 1
- * Issue #8 (张智轩)
+ * AI 教练对话页 — 用户端页面 1
+ * Issue #8 / #15（张智轩）
  *
- * Features:
- * - AI 虚拟教练头像 + "在线" 徽章
- * - 对话气泡（用户橙色右对齐 / Agent 白色左对齐 + 知识卡片）
- * - 三个快捷操作按钮（查动作/生成计划/姿势纠正）
- * - 输入框 + 相机按钮 + 发送按钮
+ * - 顶部：教练头像 + 在线状态 + 新建会话
+ * - 消息区：文本气泡 / 结构化卡片 / 图片气泡 / 工具调用胶囊
+ * - 快捷区：三个预置提问（填入输入框，不直接发送）
+ * - 输入区：自增高输入框 + 拍照 + 发送
+ * - 状态机：thinking → tool_call → text → done | error，支持重试
  */
+import { useEffect, useRef, useState } from "react";
+import type { ChatImage } from "../types";
+import { prepareImage } from "../services/image";
+import { dataSource } from "../services/dataSource";
+import { useChatStream } from "../hooks/useChatStream";
+import { useToast } from "../hooks/useToast";
+import MessageList from "../components/chat/MessageList";
+import ChatInput from "../components/chat/ChatInput";
+import QuickActions from "../components/chat/QuickActions";
+import Toast from "../components/common/Toast";
+import Icon from "../components/common/Icon";
+
 export default function ChatPage() {
+  const { messages, streamingId, send, retry, reset } = useChatStream();
+  const [text, setText] = useState("");
+  const [pending, setPending] = useState<ChatImage[]>([]);
+  const [uploading, setUploading] = useState(false);
+  const [preview, setPreview] = useState<string | null>(null);
+  const { toast, show } = useToast();
+  const objectUrls = useRef<string[]>([]);
+
+  useEffect(() => {
+    const urls = objectUrls.current;
+    return () => urls.forEach((url) => URL.revokeObjectURL(url));
+  }, []);
+
+  const addFiles = async (files: File[]) => {
+    for (const file of files) {
+      try {
+        const prepared = await prepareImage(file);
+        objectUrls.current.push(prepared.previewUrl);
+        setPending((prev) => [
+          ...prev,
+          {
+            id: `img-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+            url: prepared.previewUrl,
+            name: prepared.name,
+            blob: prepared.blob,
+          },
+        ]);
+      } catch (error) {
+        show(error instanceof Error ? error.message : "图片处理失败", "error");
+      }
+    }
+  };
+
+  const handleSend = async () => {
+    if (streamingId || uploading) return;
+    setUploading(true);
+    try {
+      // 先上传拿 URL，再发起对话，避免模型拿到本地 objectURL（§5.3.3）
+      const uploaded = await Promise.all(
+        pending.map(async (img) => {
+          if (!img.blob) return img;
+          const url = await dataSource.uploadImage(img.blob);
+          objectUrls.current.push(url);
+          return { ...img, url };
+        })
+      );
+      send(text, uploaded);
+      setText("");
+      setPending([]);
+    } catch (error) {
+      show(error instanceof Error ? error.message : "图片上传失败，请重试", "error");
+    } finally {
+      setUploading(false);
+    }
+  };
+
   return (
-    <div className="page-container flex flex-col">
-      {/* Header */}
-      <header className="bg-brand-500 text-white px-4 py-3 flex items-center gap-3 sticky top-0 z-10">
-        <div className="relative">
-          <div className="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center text-xl">
-            🤖
+    <div className="page-container flex h-[100dvh] flex-col bg-gray-50 pb-[64px]">
+      <header className="sticky top-0 z-20 bg-gradient-to-r from-brand-500 to-brand-400 px-4 pb-3 pt-4 text-white shadow-sm">
+        <div className="flex items-center gap-3">
+          <div className="relative">
+            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-white/20 text-xl" aria-hidden>
+              🏋️
+            </div>
+            <span className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-brand-500 bg-green-400" />
           </div>
-          <span className="absolute -bottom-1 -right-1 w-3 h-3 bg-green-400 rounded-full border-2 border-brand-500" />
-        </div>
-        <div>
-          <h1 className="font-semibold text-sm">AI Virtual Trainer</h1>
-          <p className="text-xs text-white/70">Online</p>
+          <div className="min-w-0">
+            <h1 className="truncate text-[15px] font-semibold leading-tight">FitPulse 智能教练</h1>
+            <p className="text-[11px] text-white/80">在线 · 随时问动作、排计划、看姿势</p>
+          </div>
+          <button
+            type="button"
+            onClick={reset}
+            aria-label="新建会话"
+            className="ml-auto flex h-9 w-9 items-center justify-center rounded-full bg-white/15 text-white transition hover:bg-white/25 focus:outline-none focus:ring-2 focus:ring-white/60"
+          >
+            <Icon name="plus" className="h-4 w-4" />
+          </button>
         </div>
       </header>
 
-      {/* Messages area */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-4">
-        {/* Placeholder — TODO: #8 张智轩 implement chat UI */}
-        <div className="text-center text-gray-400 mt-20">
-          <p className="text-4xl mb-4">💪</p>
-          <p className="font-medium text-gray-600">AI Virtual Coach</p>
-          <p className="text-sm mt-2">
-            Ask me about exercises, get a training plan, or upload a photo for posture check!
-          </p>
-        </div>
-      </div>
+      <MessageList
+        messages={messages}
+        streamingId={streamingId}
+        onRetry={retry}
+        onAsk={(prompt) => setText(prompt)}
+        onOpenImage={setPreview}
+      />
 
-      {/* Quick actions */}
-      <div className="flex gap-2 px-4 py-2 overflow-x-auto">
-        <button className="btn-primary text-sm whitespace-nowrap">🔍 Look up exercise</button>
-        <button className="btn-primary text-sm whitespace-nowrap">📋 Generate plan</button>
-        <button className="btn-primary text-sm whitespace-nowrap">📷 Posture correction</button>
-      </div>
-
-      {/* Input bar */}
-      <div className="p-4 border-t border-gray-100 flex items-center gap-2">
-        <button className="text-gray-400 text-xl">📷</button>
-        <input
-          type="text"
-          placeholder="Ask your AI coach..."
-          className="flex-1 bg-gray-100 rounded-full px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
+      <div className="shrink-0 bg-white">
+        <QuickActions onPick={setText} disabled={Boolean(streamingId)} />
+        <ChatInput
+          text={text}
+          onTextChange={setText}
+          images={pending}
+          onAddFiles={addFiles}
+          onRemoveImage={(id) => setPending((prev) => prev.filter((img) => img.id !== id))}
+          onSend={handleSend}
+          busy={Boolean(streamingId) || uploading}
         />
-        <button className="bg-brand-500 text-white rounded-full w-9 h-9 flex items-center justify-center text-sm">
-          ➤
-        </button>
       </div>
+
+      <Toast toast={toast} />
+
+      {preview && (
+        <div
+          className="fixed inset-0 z-[70] flex items-center justify-center bg-black/90 p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label="查看大图"
+          onClick={() => setPreview(null)}
+        >
+          <button
+            type="button"
+            onClick={() => setPreview(null)}
+            aria-label="关闭"
+            className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full bg-white/15 text-white"
+          >
+            <Icon name="close" />
+          </button>
+          <img src={preview} alt="你上传的动作照片" className="max-h-full max-w-full object-contain" />
+        </div>
+      )}
     </div>
   );
 }
