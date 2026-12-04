@@ -1,11 +1,13 @@
 # FitPulse 标准动作知识库（后台）
 
-> 版本：`1.0.0` · 更新日期：`2026-11-08` · 语言：简体中文  
+> 版本：`1.1.0` · 更新日期：`2026-12-02` · 语言：简体中文  
 > 用途：为 FitPulse 的「动作查询」「计划生成」「动作纠错」提供结构化、可检索、可追溯的标准动作知识。
 
 ## 1. 本批次交付内容
 
-本批次覆盖居家新手最常用的 **12 个动作、7 大动作类别（9 种编排模式）**，每个动作包含：
+本批次覆盖居家新手最常用的 **15 个动作、9 种编排模式**，每个动作包含：
+
+> 数量口径：按 PRD §10.1 与验收矩阵 Q-10 的发布目标，三类知识各 ≥15 条；CONTRACT 的“标准动作 ≥50”为待修正的长期目标，不作为本批次门禁。
 
 - 1 份 RAG 友好的 Markdown 条目（YAML frontmatter + 固定章节）；
 - 1 张原创双栏示意图（SVG，起始位 + 标准位，含关键对齐提示）；
@@ -26,6 +28,9 @@
 | EX-010 | 哑铃肩上推举 | 垂直推 | 进阶 | 哑铃 | [打开](exercises/10-dumbbell-shoulder-press.md) | [查看](assets/exercises/10-dumbbell-shoulder-press.svg) |
 | EX-011 | 靠墙静蹲 | 蹲（等长） | 入门 | 无 + 平整墙面 | [打开](exercises/11-wall-sit.md) | [查看](assets/exercises/11-wall-sit.svg) |
 | EX-012 | 开合跳 | 心肺 / 弹跳 | 入门 | 无 | [打开](exercises/12-jumping-jack.md) | [查看](assets/exercises/12-jumping-jack.svg) |
+| EX-013 | 哑铃高脚杯深蹲 | 蹲 | 进阶 | 哑铃 | [打开](exercises/13-goblet-squat.md) | [查看](assets/exercises/13-goblet-squat.svg) |
+| EX-014 | 侧向弓步蹲 | 单腿 | 入门 | 无 | [打开](exercises/14-lateral-lunge.md) | [查看](assets/exercises/14-lateral-lunge.svg) |
+| EX-015 | 登山跑 | 心肺 / 核心 | 进阶 | 无 | [打开](exercises/15-mountain-climber.md) | [查看](assets/exercises/15-mountain-climber.svg) |
 
 ## 2. 目录结构
 
@@ -33,11 +38,11 @@
 FitPulse-KnowledgeBase/
 ├── README.md                 # 本文件：规范、入库方式、验收标准
 ├── SOURCES.md                # 集中式知识来源与引用说明
-├── manifest.json             # 12 个条目的机器可读索引
-├── exercises/                # 12 份动作 Markdown
+├── manifest.json             # 15 个条目的机器可读索引
+├── exercises/                # 15 份动作 Markdown
 │   ├── 01-bodyweight-squat.md
 │   └── ...
-├── assets/exercises/         # 12 张原创 SVG 示意图
+├── assets/exercises/         # 15 张原创 SVG 示意图
 │   ├── 01-bodyweight-squat.svg
 │   └── ...
 └── templates/
@@ -179,7 +184,7 @@ Chroma 的 metadata 只接受标量值。数组字段请用中文逗号拼接为
 
 ## 6. 入库前验收清单
 
-- [ ] 12 个 `id` 唯一，且与 `manifest.json` 一致；
+- [ ] 15 个 `id` 唯一，且与 `manifest.json` 一致；
 - [ ] frontmatter 可被 YAML 解析器读取；
 - [ ] 每个条目都包含固定 H2 章节；
 - [ ] Markdown 内图片相对路径存在；
@@ -203,7 +208,7 @@ Chroma 的 metadata 只接受标量值。数组字段请用中文逗号拼接为
 ## 8. 版权与引用
 
 - 文字条目由 FitPulse 团队依据公开教材、专业机构动作库与教学共识整理，**不是原文复制**；引用来源见 [`SOURCES.md`](SOURCES.md)。
-- 12 张 SVG 示意图为本项目原创绘制，仅用于课程项目展示与教学示意；如需对外商用，请另行确认字体、图形素材的许可。
+- 15 张 SVG 示意图为本项目原创绘制，仅用于课程项目展示与教学示意；如需对外商用，请另行确认字体、图形素材的许可。
 - 建议在应用内展示：“内容用于健身教学参考，不能替代医生或线下教练的个体化评估。”
 
 ---

@@ -4,24 +4,11 @@ Implements the 13-table schema defined in schema.sql
 """
 import uuid
 from datetime import datetime
-
 from sqlalchemy import (
-    JSON,
-    Boolean,
-    Column,
-    Date,
-    DateTime,
-    Enum,
-    ForeignKey,
-    Index,
-    Integer,
-    String,
-    Text,
-    UniqueConstraint,
-    create_engine,
+    Column, String, Integer, SmallInteger, Text, Boolean, Date, DateTime,
+    Enum, JSON, ForeignKey, UniqueConstraint, Index
 )
-from sqlalchemy.dialects.mysql import CHAR, TINYINT
-from sqlalchemy.orm import declarative_base, relationship, sessionmaker
+from sqlalchemy.orm import declarative_base, relationship
 
 Base = declarative_base()
 
@@ -36,7 +23,7 @@ def gen_uuid():
 class User(Base):
     __tablename__ = "users"
 
-    id = Column(CHAR(36), primary_key=True, default=gen_uuid)
+    id = Column(String(36), primary_key=True, default=gen_uuid)
     nickname = Column(String(50), nullable=False)
     avatar_url = Column(String(255), default="")
     level = Column(Enum("beginner", "intermediate", "advanced"), default="beginner")
@@ -60,7 +47,7 @@ class User(Base):
 class Exercise(Base):
     __tablename__ = "exercises"
 
-    id = Column(CHAR(36), primary_key=True, default=gen_uuid)
+    id = Column(String(36), primary_key=True, default=gen_uuid)
     name = Column(String(100), nullable=False)
     module = Column(Enum("standard_action", "muscle_activation", "error_harm"), nullable=False)
     target_muscles = Column(JSON)
@@ -87,10 +74,10 @@ class Exercise(Base):
 class KnowledgeChunk(Base):
     __tablename__ = "knowledge_chunks"
 
-    id = Column(CHAR(36), primary_key=True, default=gen_uuid)
+    id = Column(String(36), primary_key=True, default=gen_uuid)
     chunk_id = Column(String(100), nullable=False, unique=True)
     module = Column(Enum("standard_action", "muscle_activation", "error_harm"), nullable=False)
-    exercise_id = Column(CHAR(36), ForeignKey("exercises.id", ondelete="SET NULL"))
+    exercise_id = Column(String(36), ForeignKey("exercises.id", ondelete="SET NULL"))
     title = Column(String(200), nullable=False)
     content = Column(Text, nullable=False)
     tags = Column(JSON)
@@ -109,8 +96,8 @@ class KnowledgeChunk(Base):
 class TrainingPlan(Base):
     __tablename__ = "training_plans"
 
-    id = Column(CHAR(36), primary_key=True, default=gen_uuid)
-    user_id = Column(CHAR(36), ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    id = Column(String(36), primary_key=True, default=gen_uuid)
+    user_id = Column(String(36), ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
     week_start = Column(Date, nullable=False)
     status = Column(Enum("active", "completed", "abandoned"), default="active")
     created_at = Column(DateTime, default=datetime.utcnow)
@@ -127,8 +114,8 @@ class TrainingPlan(Base):
 class PlanDay(Base):
     __tablename__ = "plan_days"
 
-    id = Column(CHAR(36), primary_key=True, default=gen_uuid)
-    plan_id = Column(CHAR(36), ForeignKey("training_plans.id", ondelete="CASCADE"), nullable=False)
+    id = Column(String(36), primary_key=True, default=gen_uuid)
+    plan_id = Column(String(36), ForeignKey("training_plans.id", ondelete="CASCADE"), nullable=False)
     day_index = Column(Integer, nullable=False)
     focus = Column(String(100), default="")
     estimated_minutes = Column(Integer, default=45)
@@ -146,15 +133,16 @@ class PlanDay(Base):
 class PlanExercise(Base):
     __tablename__ = "plan_exercises"
 
-    id = Column(CHAR(36), primary_key=True, default=gen_uuid)
-    day_id = Column(CHAR(36), ForeignKey("plan_days.id", ondelete="CASCADE"), nullable=False)
-    exercise_id = Column(CHAR(36), ForeignKey("exercises.id", ondelete="RESTRICT"), nullable=False)
+    id = Column(String(36), primary_key=True, default=gen_uuid)
+    day_id = Column(String(36), ForeignKey("plan_days.id", ondelete="CASCADE"), nullable=False)
+    exercise_id = Column(String(36), ForeignKey("exercises.id", ondelete="RESTRICT"), nullable=False)
     sets = Column(Integer, default=3)
     reps = Column(Integer, default=12)
     rest_seconds = Column(Integer, default=60)
     sort_order = Column(Integer, default=0)
 
     day = relationship("PlanDay", back_populates="exercises")
+    exercise = relationship("Exercise")
 
 
 # ============================================================
@@ -163,17 +151,15 @@ class PlanExercise(Base):
 class PostureCorrection(Base):
     __tablename__ = "posture_corrections"
 
-    id = Column(CHAR(36), primary_key=True, default=gen_uuid)
-    user_id = Column(CHAR(36), ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    id = Column(String(36), primary_key=True, default=gen_uuid)
+    user_id = Column(String(36), ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
     photo_url = Column(String(255), nullable=False)
     overall_assessment = Column(Text)
     safety_note = Column(Text)
     created_at = Column(DateTime, default=datetime.utcnow)
 
     user = relationship("User", back_populates="posture_corrections")
-    issues = relationship(
-        "CorrectionIssue", back_populates="posture_correction", cascade="all, delete-orphan"
-    )
+    issues = relationship("CorrectionIssue", back_populates="correction_record", cascade="all, delete-orphan")
 
 
 # ============================================================
@@ -182,14 +168,16 @@ class PostureCorrection(Base):
 class CorrectionIssue(Base):
     __tablename__ = "correction_issues"
 
-    id = Column(CHAR(36), primary_key=True, default=gen_uuid)
-    correction_id = Column(CHAR(36), ForeignKey("posture_corrections.id", ondelete="CASCADE"), nullable=False)
+    id = Column(String(36), primary_key=True, default=gen_uuid)
+    correction_id = Column(String(36), ForeignKey("posture_corrections.id", ondelete="CASCADE"), nullable=False)
     body_part = Column(String(50), nullable=False)
     severity = Column(Enum("mild", "moderate", "severe"), default="moderate")
     problem = Column(Text, nullable=False)
     correction = Column(Text, nullable=False)
 
-    posture_correction = relationship("PostureCorrection", back_populates="issues")
+    # ``correction`` is the DB column above; the relationship needs a
+    # different attribute name or it shadows the column (scaffold bug).
+    correction_record = relationship("PostureCorrection", back_populates="issues")
 
 
 # ============================================================
@@ -198,8 +186,8 @@ class CorrectionIssue(Base):
 class AgentSession(Base):
     __tablename__ = "agent_sessions"
 
-    id = Column(CHAR(36), primary_key=True, default=gen_uuid)
-    user_id = Column(CHAR(36), ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    id = Column(String(36), primary_key=True, default=gen_uuid)
+    user_id = Column(String(36), ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
     task_type = Column(String(50), default="")
     context = Column(JSON)
     created_at = Column(DateTime, default=datetime.utcnow)
@@ -214,8 +202,8 @@ class AgentSession(Base):
 class Message(Base):
     __tablename__ = "messages"
 
-    id = Column(CHAR(36), primary_key=True, default=gen_uuid)
-    session_id = Column(CHAR(36), ForeignKey("agent_sessions.id", ondelete="CASCADE"), nullable=False)
+    id = Column(String(36), primary_key=True, default=gen_uuid)
+    session_id = Column(String(36), ForeignKey("agent_sessions.id", ondelete="CASCADE"), nullable=False)
     role = Column(Enum("user", "assistant", "system", "tool"), nullable=False)
     content = Column(Text, nullable=False)
     # 'metadata' is reserved by SQLAlchemy's Declarative API, so the Python
@@ -233,8 +221,8 @@ class Message(Base):
 class ToolCall(Base):
     __tablename__ = "tool_calls"
 
-    id = Column(CHAR(36), primary_key=True, default=gen_uuid)
-    message_id = Column(CHAR(36), ForeignKey("messages.id", ondelete="CASCADE"), nullable=False)
+    id = Column(String(36), primary_key=True, default=gen_uuid)
+    message_id = Column(String(36), ForeignKey("messages.id", ondelete="CASCADE"), nullable=False)
     tool_name = Column(String(100), nullable=False)
     args = Column(JSON)
     result = Column(JSON)
@@ -248,12 +236,12 @@ class ToolCall(Base):
 class WorkoutRecord(Base):
     __tablename__ = "workout_records"
 
-    id = Column(CHAR(36), primary_key=True, default=gen_uuid)
-    user_id = Column(CHAR(36), ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
-    plan_id = Column(CHAR(36), ForeignKey("training_plans.id", ondelete="SET NULL"))
+    id = Column(String(36), primary_key=True, default=gen_uuid)
+    user_id = Column(String(36), ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    plan_id = Column(String(36), ForeignKey("training_plans.id", ondelete="SET NULL"))
     completed_at = Column(DateTime, default=datetime.utcnow)
     duration_minutes = Column(Integer, default=0)
-    difficulty_rating = Column(TINYINT, default=3)
+    difficulty_rating = Column(SmallInteger, default=3)
     notes = Column(Text)
 
     user = relationship("User", back_populates="workout_records")
@@ -265,22 +253,11 @@ class WorkoutRecord(Base):
 class Feedback(Base):
     __tablename__ = "feedbacks"
 
-    id = Column(CHAR(36), primary_key=True, default=gen_uuid)
-    user_id = Column(CHAR(36), ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    id = Column(String(36), primary_key=True, default=gen_uuid)
+    user_id = Column(String(36), ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
     content = Column(Text, nullable=False)
     category = Column(String(50), default="")
     status = Column(Enum("pending", "processing", "resolved"), default="pending")
     created_at = Column(DateTime, default=datetime.utcnow)
 
     user = relationship("User", back_populates="feedbacks")
-
-
-# ============================================================
-# Database helper
-# ============================================================
-def init_db(database_url: str):
-    """Create all tables."""
-    engine = create_engine(database_url, pool_pre_ping=True)
-    Base.metadata.create_all(engine)
-    SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
-    return SessionLocal

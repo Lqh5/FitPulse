@@ -1,52 +1,127 @@
 """
-Chat Routes — AI Coach conversation (SSE streaming)
-Issue #7 (徐心铭) + #16 (林祺皓)
+Chat Routes — AI coach conversation with Server-Sent Events (SSE).
 
-The route only validates the transport payload and serializes events; all
-orchestration lives in ``app.services.agent``.
+Issue #7 (徐心铭) + #9 (林祺皓).  This module owns transport, session
+persistence and message storage; the agent loop itself lives in
+``app.services.agent``.
 """
 from __future__ import annotations
 
 import json
-import uuid
+import logging
+from typing import Any
 
-from fastapi import APIRouter
-from pydantic import BaseModel, Field
-from sse_starlette.sse import EventSourceResponse
+from fastapi import APIRouter, Depends, HTTPException
+from fastapi.responses import StreamingResponse
+from sqlalchemy.orm import Session
 
+from app.models.database import SessionLocal, get_db
+from app.models.models import AgentSession, Message, ToolCall, User
+from app.models.schemas import ChatRequest
+from app.routes.utils import current_user
 from app.services.agent import agent
 
 router = APIRouter()
+logger = logging.getLogger(__name__)
 
 
-class ChatMessageRequest(BaseModel):
-    message: str = Field(min_length=1, max_length=4000)
-    session_id: str | None = None
-    user_id: str | None = None
-    images: list[str] = Field(default_factory=list)
-    confirm: bool = False
+def _sse(event: dict[str, Any]) -> str:
+    return f"data: {json.dumps(event, ensure_ascii=False)}\n\n"
+
+
+def _persist_assistant(
+    session_id: str,
+    content: str,
+    tool_events: list[dict[str, Any]],
+    failed: bool,
+) -> None:
+    """Store the assistant reply and its tool-call trace after streaming."""
+    if not content and not tool_events and not failed:
+        return
+    with SessionLocal() as db:
+        message = Message(
+            session_id=session_id,
+            role="assistant",
+            content=content,
+            meta={"failed": failed} if failed else {},
+        )
+        db.add(message)
+        db.flush()
+        for event in tool_events:
+            db.add(
+                ToolCall(
+                    message_id=message.id,
+                    tool_name=str(event.get("tool", ""))[:100],
+                    args=event.get("args"),
+                    result=event.get("result"),
+                )
+            )
+        db.commit()
 
 
 @router.post("/chat")
-async def chat(payload: ChatMessageRequest):
+async def chat(
+    payload: ChatRequest,
+    user: User = Depends(current_user),
+    db: Session = Depends(get_db),
+) -> StreamingResponse:
     """
-    AI 对话接口（SSE 流式返回）
+    发送消息，以 SSE 流返回 Agent 回复。
 
-    Request: { "message": "...", "session_id": "uuid", "images": ["url"] }
-    Response: text/event-stream, each ``data:`` line is a JSON event
-    (thinking / tool_call / tool_result / text / card / error / done).
+    ``session_id`` 为空时自动创建会话；流的第一条事件会回传 ``session_id``。
     """
-    session_id = payload.session_id or f"sess_{uuid.uuid4().hex[:12]}"
-    user_id = payload.user_id or "anonymous"
+    session_id = (payload.session_id or "").strip()
+    if session_id:
+        session = db.get(AgentSession, session_id)
+        if session is None or session.user_id != user.id:
+            raise HTTPException(status_code=404, detail="会话不存在")
+    else:
+        session = AgentSession(user_id=user.id, task_type="chat", context={})
+        db.add(session)
+        db.flush()
+        session_id = session.id
+
+    db.add(Message(session_id=session_id, role="user", content=payload.message, meta={}))
+    db.commit()
 
     async def event_stream():
-        async for event in agent.process_message(
-            payload.message,
-            session_id,
-            images=payload.images,
-            user_id=user_id,
-            confirm=payload.confirm,
-        ):
-            yield {"data": json.dumps(event, ensure_ascii=False)}
+        collected_text: list[str] = []
+        tool_events: list[dict[str, Any]] = []
+        failed = False
 
-    return EventSourceResponse(event_stream(), ping=15)
+        yield _sse({"type": "session", "session_id": session_id})
+        try:
+            async for event in agent.process_message(payload.message, session_id):
+                if not isinstance(event, dict):
+                    event = {"type": "token", "content": str(event)}
+                event_type = event.get("type")
+                if event_type in ("token", "text"):
+                    collected_text.append(str(event.get("content", "")))
+                elif event_type == "tool_call":
+                    tool_events.append(event)
+                yield _sse(event)
+        except Exception:  # pragma: no cover - depends on LLM availability
+            failed = True
+            yield _sse(
+                {
+                    "type": "error",
+                    "content": "智能教练暂时不可用，请稍后重试",
+                }
+            )
+        finally:
+            try:
+                _persist_assistant(
+                    session_id, "".join(collected_text), tool_events, failed
+                )
+            except Exception:  # pragma: no cover - persistence must not break the stream
+                logger.exception("Failed to persist assistant message")
+
+    return StreamingResponse(
+        event_stream(),
+        media_type="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache",
+            "Connection": "keep-alive",
+            "X-Accel-Buffering": "no",
+        },
+    )
